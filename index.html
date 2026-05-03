@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensagem Especial</title>
+    <!-- Importando fonte de Pixel Art do Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        body {
+            background-color: #fce4ec; /* Fundo rosa claro */
+            background-image: radial-gradient(#f48fb1 10%, transparent 10%); /* Pontilhados estilo pixel */
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden; /* Evita rolagem da tela se o botão encostar na borda */
+        }
+
+        /* Estilo da Janela Retrô */
+        .window {
+            background-color: #ffb6c1;
+            border: 4px solid #000;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Barra superior da janela */
+        .title-bar {
+            background-color: #ff6b81;
+            border-bottom: 4px solid #000;
+            padding: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title-bar-text {
+            color: #fff;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        .title-bar-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .control-box {
+            width: 12px;
+            height: 12px;
+            border: 2px solid #000;
+            background-color: #fff;
+        }
+
+        /* Conteúdo da janela */
+        .content {
+            padding: 30px 20px;
+            background-color: #fff;
+        }
+
+        .gif-container img {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        /* Botões */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+            height: 50px; /* Mantém a altura para não quebrar o layout quando o "Não" sair */
+        }
+
+        .btn {
+            background-color: #fff;
+            border: 3px solid #000;
+            padding: 10px 20px;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px #000;
+            transition: transform 0.1s;
+            z-index: 20; /* Mantém o botão acima de todos os elementos da tela */
+        }
+
+        .btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 0px 0px 0px #000;
+        }
+
+        #btn-yes {
+            background-color: #b9fbc0;
+        }
+
+        #btn-no {
+            background-color: #ffcbf2;
+        }
+
+        /* Oculta elementos na tela final */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="window">
+        <div class="title-bar">
+            <div class="title-bar-text">mensagem.exe</div>
+            <div class="title-bar-controls">
+                <div class="control-box"></div>
+                <div class="control-box"></div>
+                <div class="control-box"></div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="gif-container">
+                <!-- AQUI ESTÁ O GIF DO GATINHO PRETO NA TELA INICIAL -->
+                <img id="cat-gif" src="https://media.tenor.com/1s9WsIefvs8AAAAj/black-cat.gif" alt="Gatinho fofo">
+            </div>
+            
+            <p id="main-text" class="message">Posso te dizer uma coisa?</p>
+            
+            <div class="buttons" id="button-container">
+                <button id="btn-yes" class="btn">Sim</button>
+                <button id="btn-no" class="btn">Não</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const mainText = document.getElementById('main-text');
+        const catGif = document.getElementById('cat-gif');
+        const buttonContainer = document.getElementById('button-container');
+
+        // Função que controla a fuga do botão "Não"
+        const moveButton = (e) => {
+            // Previne que toques rápidos no celular validem como um clique
+            if(e && e.type === 'touchstart') {
+                e.preventDefault(); 
+            }
+
+            // Pega o tamanho atualizado da janela visível
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            // Pega o tamanho do próprio botão
+            const btnWidth = btnNo.offsetWidth;
+            const btnHeight = btnNo.offsetHeight;
+
+            // Calcula os limites máximos (desconta o botão e deixa 20px de margem)
+            const maxX = windowWidth - btnWidth - 20;
+            const maxY = windowHeight - btnHeight - 20;
+
+            // Gera posição aleatória garantindo um mínimo de 20px da borda superior/esquerda
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+            
+            // Aplica as novas posições
+            btnNo.style.position = 'fixed'; 
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+            
+            // Limpa propriedades que podem gerar conflito
+            btnNo.style.right = 'auto'; 
+            btnNo.style.bottom = 'auto';
+            btnNo.style.transform = 'none'; 
+            
+            // Adiciona uma transição suave para o movimento de fuga
+            btnNo.style.transition = 'left 0.2s ease, top 0.2s ease'; 
+        };
+
+        // Escuta o mouse no PC e o toque no Mobile
+        btnNo.addEventListener('mouseover', moveButton);
+        btnNo.addEventListener('touchstart', moveButton, { passive: false });
+
+        // Lógica de quando a pessoa clica no "Sim"
+        btnYes.addEventListener('click', () => {
+            // Esconde todo o container de botões e o botão fujão
+            buttonContainer.classList.add('hidden');
+            btnNo.classList.add('hidden'); 
+            
+            // Troca para o GIF final
+            catGif.src = "https://media.tenor.com/trmTrFETJ8MAAAAi/bits-8bits.gif";
+            
+            // Mensagem EXATA solicitada
+            mainText.innerHTML = "Você é incrível<br><br>e eu tenho muito orgulho de você!<br><br>❤️";
+            mainText.style.fontSize = "12px";
+            mainText.style.marginTop = "20px";
+        });
+    </script>
+
+</body>
+</html>
